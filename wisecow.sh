@@ -14,13 +14,13 @@ get_api() {
 handleRequest() {
     # 1) Process the request
 	get_api
-	mod=`fortune`
+	mod=$(/usr/games/fortune)
 
 cat <<EOF > $RSPFILE
 HTTP/1.1 200
 
 
-<pre>`cowsay $mod`</pre>
+<pre>$(/usr/games/cowsay "$mod")</pre>
 EOF
 }
 
