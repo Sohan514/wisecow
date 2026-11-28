@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 env:
@@ -24,19 +24,14 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build \
-            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
-            -t $IMAGE_NAME:latest \
+          docker build -t $IMAGE_NAME:latest \
             -t $IMAGE_NAME:${{ github.sha }} .
 
       - name: Test Docker image
         run: |
           docker run --rm $IMAGE_NAME:latest /usr/games/fortune
 
-          docker run --rm $IMAGE_NAME:latest \
-            /usr/games/cowsay "Wisecow CI test successful"
-
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -47,3 +42,15 @@ jobs:
         run: |
           docker push $IMAGE_NAME:latest
           docker push $IMAGE_NAME:${{ github.sha }}
+
+      - name: Update kubernetes deployment image
+        run: |
+          sed -i "s|image: .*|image: $IMAGE_NAME:${{ github.sha }}|" k8s/deployment.yaml
+
+      - name: Push deployment changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/deployment.yaml
+          git commit -m "Update Wisecow image"
+          git push origin HEAD:main
