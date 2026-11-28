@@ -1,0 +1,49 @@
+name: Wisecow CI/CD
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/sohan514/wisecow
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            -t $IMAGE_NAME:latest \
+            -t $IMAGE_NAME:${{ gihub.sha }} .
+
+      - name: Test Docker image
+        run: |
+          docker run --rm $IMAGE_NAME:latest /usr/games/fortune
+
+          docker run --rm $IMAGE_NAME:latest \
+            /usr/games/cowsay "Wisecow CI test successful"
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr:io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: |
+          docker push $IMAGE_NAME:latest
+          docker push $IMAGE_NAME:${{ github.sha }}
