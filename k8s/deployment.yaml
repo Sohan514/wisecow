@@ -18,8 +18,8 @@ spec:
     spec:
       containers:
       - name: wisecow
-        image: wisecow:latest
-        imagePullPolicy: IfNotPresent
+        image: ghcr.io/sohan514/wisecow:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 4499
         resources:
