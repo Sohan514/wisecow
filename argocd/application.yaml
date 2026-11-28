@@ -13,7 +13,7 @@ spec:
     targetRevision: main
     path: k8s
     directory:
-      include: '{deployment.yaml,service.yaml}'
+      include: '{deployment.yaml,service.yaml,ingress.yaml}'
 
   destination:
     server: https://kubernetes.default.svc
